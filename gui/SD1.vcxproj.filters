@@ -1,0 +1,95 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Windows Forms">
+      <UniqueIdentifier>{D0863112-1F62-4F5C-AF89-300F9DC888A8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine (native C++)">
+      <UniqueIdentifier>{0EE570A1-6481-407B-B82D-A66D032A756E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{FB2B6A07-3A24-41E3-9313-EA8E9115AC80}</UniqueIdentifier>
+      <Extensions>rc;ico</Extensions>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="AssemblyInfo.cpp">
+      <Filter>Windows Forms</Filter>
+    </ClCompile>
+    <ClCompile Include="FileCrypto.cpp">
+      <Filter>Windows Forms</Filter>
+    </ClCompile>
+    <ClCompile Include="Main.cpp">
+      <Filter>Windows Forms</Filter>
+    </ClCompile>
+    <ClCompile Include="MainForm.cpp">
+      <Filter>Windows Forms</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Engine.cpp">
+      <Filter>Engine (native C++)</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Generator.cpp">
+      <Filter>Engine (native C++)</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Memory.cpp">
+      <Filter>Engine (native C++)</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Pipeline.cpp">
+      <Filter>Engine (native C++)</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\Student.cpp">
+      <Filter>Engine (native C++)</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="FileCrypto.h">
+      <Filter>Windows Forms</Filter>
+    </ClInclude>
+    <ClInclude Include="GenerateForm.h">
+      <Filter>Windows Forms</Filter>
+    </ClInclude>
+    <ClInclude Include="Job.h">
+      <Filter>Windows Forms</Filter>
+    </ClInclude>
+    <ClInclude Include="KeyForm.h">
+      <Filter>Windows Forms</Filter>
+    </ClInclude>
+    <ClInclude Include="MainForm.h">
+      <Filter>Windows Forms</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\Classroom.h">
+      <Filter>Engine (native C++)</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\Engine.h">
+      <Filter>Engine (native C++)</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\Generator.h">
+      <Filter>Engine (native C++)</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\lib.h">
+      <Filter>Engine (native C++)</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\Memory.h">
+      <Filter>Engine (native C++)</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\Pipeline.h">
+      <Filter>Engine (native C++)</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\Student.h">
+      <Filter>Engine (native C++)</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\Timer.h">
+      <Filter>Engine (native C++)</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="app.rc">
+      <Filter>Resource Files</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="app.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+  </ItemGroup>
+</Project>

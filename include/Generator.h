@@ -14,5 +14,5 @@ public:
     StudentGenerator();
 
     // Throws std::invalid_argument if count == 0, std::runtime_error on file errors.
-    void generateFile(const string& path, size_t count);
+    void generateFile(const filesystem::path& path, size_t count);
 };

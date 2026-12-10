@@ -1,5 +1,13 @@
 #include "Pipeline.h"
+#include "Generator.h"
 #include "Input.h"
+
+// The console version works with the fixed file names students_<N>.txt, passed_<N>.txt, failed_<N>.txt.
+static string requireStudentFile(size_t count) {
+    string path = makeFileName("students", count);
+    if (!ifstream(path)) throw runtime_error("Could not open file: " + path + " (generate the files first)");
+    return path;
+}
 
 int main() {
     try {
@@ -38,11 +46,13 @@ int main() {
                     "Sort by: 1: Name, 2: Highest final grade, 3: Lowest final grade\n> ", 1, 3));
 
                 if (choice == 2) {
-                    processFile(FILE_SIZES[idx - 1], kind, strategy, impl, method, order);
+                    size_t n = FILE_SIZES[idx - 1];
+                    processFile(requireStudentFile(n), makeFileName("passed", n), makeFileName("failed", n),
+                                kind, strategy, impl, method, order);
                 } else if (idx == 5) {
-                    for (size_t n : FILE_SIZES) benchmarkFile(n, method, order);
+                    for (size_t n : FILE_SIZES) benchmarkFile(requireStudentFile(n), method, order);
                 } else {
-                    benchmarkFile(FILE_SIZES[idx - 1], method, order);
+                    benchmarkFile(requireStudentFile(FILE_SIZES[idx - 1]), method, order);
                 }
             }
             catch (const invalid_argument& e) { cerr << "Data error: " << e.what() << "\n"; }

@@ -56,63 +56,64 @@ Result divide(Classroom<C>& room, Strategy st, Impl impl, Method m,
 }
 
 template <class C>
-void processFileT(size_t count, ContainerKind kind, Strategy st, Impl impl, Method m, SortOrder order) {
-    const string inPath     = makeFileName("students", count);
-    const string passedPath = makeFileName("passed", count);
-    const string failedPath = makeFileName("failed", count);
-
-    cout << "\n=== " << inPath << "  [" << name(kind) << ", strategy " << name(st)
-         << ", " << name(impl) << "] ===\n" << fixed << setprecision(3);
+ProcessSummary processFileT(const filesystem::path& inPath, const filesystem::path& passedPath,
+                            const filesystem::path& failedPath, ContainerKind kind, Strategy st,
+                            Impl impl, Method m, SortOrder order, ostream& log) {
+    log << "\n=== " << pathText(inPath.filename()) << "  [" << name(kind) << ", strategy " << name(st)
+        << ", " << name(impl) << "] ===\n" << fixed << setprecision(3);
     Timer total, t;
 
     Classroom<C> room;
-    try {
-        room.loadFromFile(inPath);
-    } catch (const runtime_error& e) {
-        throw runtime_error(string(e.what()) + " (generate the files first)");
-    }
+    room.loadFromFile(inPath);
     const size_t all = room.size();
-    cout << "Read file:           " << t.elapsed() << " s\n";
+    log << "Read file:           " << t.elapsed() << " s\n" << flush;
 
     t.reset();
     room.sort(order, m);
-    cout << "Sort:                " << t.elapsed() << " s\n";
+    log << "Sort:                " << t.elapsed() << " s\n" << flush;
 
     const double baseMB = memtrack::current() / MB;
     Classroom<C> passed, failed;
     Result r = divide(room, st, impl, m, &passed, &failed);
-    cout << "Divide into groups:  " << r.seconds << " s\n"
-         << setprecision(1)
-         << "Memory:              students " << baseMB << " MB, +" << r.peakExtraMB
-         << " MB peak and +" << r.liveExtraMB << " MB left after dividing\n" << setprecision(3);
+    log << "Divide into groups:  " << r.seconds << " s\n"
+        << setprecision(1)
+        << "Memory:              students " << baseMB << " MB, +" << r.peakExtraMB
+        << " MB peak and +" << r.liveExtraMB << " MB left after dividing\n" << setprecision(3) << flush;
 
     t.reset();
     passed.saveToFile(passedPath, m);
     failed.saveToFile(failedPath, m);
-    cout << "Write 2 files:       " << t.elapsed() << " s\n";
+    log << "Write 2 files:       " << t.elapsed() << " s\n";
 
-    cout << "Total:               " << total.elapsed() << " s\n"
-         << "Students: " << all << "  passed: " << r.passed << " (" << passedPath << ")"
-         << "  failed: " << r.failed << " (" << failedPath << ")\n";
+    log << "Total:               " << total.elapsed() << " s\n"
+        << "Students: " << all << "  passed: " << r.passed << " (" << pathText(passedPath) << ")"
+        << "  failed: " << r.failed << " (" << pathText(failedPath) << ")\n" << flush;
+
+    ProcessSummary summary;
+    summary.total = all;
+    summary.passed = r.passed;
+    summary.failed = r.failed;
+    return summary;
 }
 
 struct Row { ContainerKind kind; Strategy st; Impl impl; bool skipped; Result r; };
 
 template <class C>
-void benchmarkT(size_t count, ContainerKind kind, Method m, SortOrder order, vector<Row>& rows) {
+void benchmarkT(const filesystem::path& inPath, ContainerKind kind, Method m, SortOrder order,
+                vector<Row>& rows, ostream& log) {
     Classroom<C> base;
     Timer t;
-    base.loadFromFile(makeFileName("students", count));
-    cout << "  " << name(kind) << ": read " << t.elapsed() << " s";
+    base.loadFromFile(inPath);
+    log << "  " << name(kind) << ": read " << t.elapsed() << " s";
     t.reset();
     base.sort(order, m);
-    cout << ", sort " << t.elapsed() << " s\n" << flush;
+    log << ", sort " << t.elapsed() << " s\n" << flush;
 
     for (Impl impl : {Impl::Manual, Impl::Algorithm}) {
         rows.push_back({kind, Strategy::CopyToTwo, impl, false,
                         divide(base, Strategy::CopyToTwo, impl, m)});
 
-        bool skip = impl == Impl::Manual && kind != ContainerKind::List && count > NAIVE_ERASE_LIMIT;
+        bool skip = impl == Impl::Manual && kind != ContainerKind::List && base.size() > NAIVE_ERASE_LIMIT;
         if (skip) {
             rows.push_back({kind, Strategy::MoveToOne, impl, true, {}});
             continue;
@@ -125,44 +126,51 @@ void benchmarkT(size_t count, ContainerKind kind, Method m, SortOrder order, vec
 
 } // namespace
 
-void generateAllFiles() {
+void generateAllFiles(ostream& log) {
     StudentGenerator gen;
     for (size_t n : FILE_SIZES) {
         string path = makeFileName("students", n);
         Timer t;
         gen.generateFile(path, n);
-        cout << "Generated " << setw(10) << n << " records -> " << path
-             << "  (" << fixed << setprecision(3) << t.elapsed() << " s)\n";
+        log << "Generated " << setw(10) << n << " records -> " << path
+            << "  (" << fixed << setprecision(3) << t.elapsed() << " s)\n" << flush;
     }
 }
 
-void processFile(size_t count, ContainerKind kind, Strategy st, Impl impl, Method m, SortOrder order) {
+ProcessSummary processFile(const filesystem::path& inPath, const filesystem::path& passedPath,
+                           const filesystem::path& failedPath, ContainerKind kind, Strategy st,
+                           Impl impl, Method m, SortOrder order, ostream& log) {
     switch (kind) {
-    case ContainerKind::Vector: processFileT<vector<Student>>(count, kind, st, impl, m, order); break;
-    case ContainerKind::List:   processFileT<list<Student>>  (count, kind, st, impl, m, order); break;
-    case ContainerKind::Deque:  processFileT<deque<Student>> (count, kind, st, impl, m, order); break;
+    case ContainerKind::Vector:
+        return processFileT<vector<Student>>(inPath, passedPath, failedPath, kind, st, impl, m, order, log);
+    case ContainerKind::List:
+        return processFileT<list<Student>>  (inPath, passedPath, failedPath, kind, st, impl, m, order, log);
+    case ContainerKind::Deque:
+        return processFileT<deque<Student>> (inPath, passedPath, failedPath, kind, st, impl, m, order, log);
     }
+    throw invalid_argument("Unknown container type");
 }
 
-void benchmarkFile(size_t count, Method m, SortOrder order) {
-    cout << "\n=== Benchmark: students_" << count << ".txt ===\n" << fixed << setprecision(3);
+void benchmarkFile(const filesystem::path& inPath, Method m, SortOrder order, ostream& log) {
+    log << "\n=== Benchmark: " << pathText(inPath.filename()) << " ===\n" << fixed << setprecision(3) << flush;
     vector<Row> rows;
-    benchmarkT<vector<Student>>(count, ContainerKind::Vector, m, order, rows);
-    benchmarkT<list<Student>>  (count, ContainerKind::List,   m, order, rows);
-    benchmarkT<deque<Student>> (count, ContainerKind::Deque,  m, order, rows);
+    benchmarkT<vector<Student>>(inPath, ContainerKind::Vector, m, order, rows, log);
+    benchmarkT<list<Student>>  (inPath, ContainerKind::List,   m, order, rows, log);
+    benchmarkT<deque<Student>> (inPath, ContainerKind::Deque,  m, order, rows, log);
 
-    cout << "\n" << left << setw(8) << "Cont." << setw(15) << "Strategy" << setw(11) << "Impl."
-         << right << setw(11) << "Divide [s]" << setw(13) << "+Peak [MB]" << setw(13) << "+Left [MB]"
-         << setw(10) << "Passed" << setw(10) << "Failed" << "\n" << string(91, '-') << "\n";
+    log << "\n" << left << setw(8) << "Cont." << setw(15) << "Strategy" << setw(11) << "Impl."
+        << right << setw(11) << "Divide [s]" << setw(13) << "+Peak [MB]" << setw(13) << "+Left [MB]"
+        << setw(10) << "Passed" << setw(10) << "Failed" << "\n" << string(91, '-') << "\n";
     for (const Row& row : rows) {
-        cout << left << setw(8) << name(row.kind) << setw(15) << name(row.st) << setw(11) << name(row.impl);
+        log << left << setw(8) << name(row.kind) << setw(15) << name(row.st) << setw(11) << name(row.impl);
         if (row.skipped) {
-            cout << right << "   skipped (O(n^2) erase, n > " << NAIVE_ERASE_LIMIT << ")\n";
+            log << right << "   skipped (O(n^2) erase, n > " << NAIVE_ERASE_LIMIT << ")\n";
             continue;
         }
-        cout << right << setw(11) << setprecision(4) << row.r.seconds
-             << setw(13) << setprecision(1) << row.r.peakExtraMB
-             << setw(13) << row.r.liveExtraMB
-             << setw(10) << row.r.passed << setw(10) << row.r.failed << "\n";
+        log << right << setw(11) << setprecision(4) << row.r.seconds
+            << setw(13) << setprecision(1) << row.r.peakExtraMB
+            << setw(13) << row.r.liveExtraMB
+            << setw(10) << row.r.passed << setw(10) << row.r.failed << "\n";
     }
+    log << flush;
 }

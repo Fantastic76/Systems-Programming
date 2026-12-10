@@ -37,9 +37,9 @@ public:
 
     // Throws std::runtime_error if the file cannot be opened or contains no students;
     // std::invalid_argument for malformed records.
-    void loadFromFile(const string& path) {
+    void loadFromFile(const filesystem::path& path) {
         ifstream file(path);
-        if (!file) throw runtime_error("Could not open file: " + path);
+        if (!file) throw runtime_error("Could not open file: " + pathText(path));
 
         string header;
         getline(file, header);                 // skip the header line
@@ -48,7 +48,7 @@ public:
         Student s;
         while (file >> s) students.push_back(move(s));
 
-        if (students.empty()) throw runtime_error("No students found in " + path);
+        if (students.empty()) throw runtime_error("No students found in " + pathText(path));
     }
 
     void sort(SortOrder order, Method m) {
@@ -127,11 +127,11 @@ public:
     }
 
     // Throws std::runtime_error if the file cannot be written.
-    void saveToFile(const string& path, Method m) const {
+    void saveToFile(const filesystem::path& path, Method m) const {
         ofstream out(path);
-        if (!out) throw runtime_error("Could not open file for writing: " + path);
+        if (!out) throw runtime_error("Could not open file for writing: " + pathText(path));
         print(out, m);
         out.flush();
-        if (!out) throw runtime_error("Error while writing to file: " + path);
+        if (!out) throw runtime_error("Error while writing to file: " + pathText(path));
     }
 };

@@ -7,11 +7,11 @@ string makeFileName(const string& prefix, size_t count) {
 
 StudentGenerator::StudentGenerator() : rng(random_device{}()) {}
 
-void StudentGenerator::generateFile(const string& path, size_t count) {
+void StudentGenerator::generateFile(const filesystem::path& path, size_t count) {
     if (count == 0) throw invalid_argument("Number of records must be greater than 0");
 
     ofstream out(path);
-    if (!out) throw runtime_error("Could not open file for writing: " + path);
+    if (!out) throw runtime_error("Could not open file for writing: " + pathText(path));
 
     string buf;
     buf.reserve((1 << 20) + 256);
@@ -33,5 +33,5 @@ void StudentGenerator::generateFile(const string& path, size_t count) {
     }
     out << buf;
     out.flush();
-    if (!out) throw runtime_error("Error while writing to file: " + path);
+    if (!out) throw runtime_error("Error while writing to file: " + pathText(path));
 }
